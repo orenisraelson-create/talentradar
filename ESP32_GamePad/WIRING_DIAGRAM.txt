@@ -1,0 +1,123 @@
+═══════════════════════════════════════════════════════════════════════════
+                     ESP32 GamePad WIRING DIAGRAM
+═══════════════════════════════════════════════════════════════════════════
+
+                              ESP32
+                         ┌──────────────┐
+                         │              │
+                    3.3V │ ┐            │
+                         │ │ (USB)      │
+                    GND  │ ┐            │
+                         │              │
+                    GPIO21 (SDA)────────────┐
+                    GPIO22 (SCL)────────┐   │
+                                        │   │
+                    GPIO32 (UP)─────┐   │   │
+                    GPIO33 (DOWN)───┤   │   │
+                    GPIO25 (LEFT)───┼───┤   │
+                    GPIO26 (RIGHT)──┤   │   │
+                                    │   │   │
+                    GPIO13 ─────┐   │   │   │
+                    GND ────────┤   │   │   │
+                                │   │   │   │
+                         └──────────────┘
+
+
+                    ┌──────────────────────────────┐
+                    │      128x64 OLED Display      │
+                    │       (SSD1306 I2C)          │
+                    │                              │
+                    │ VCC ←─────────── 3.3V        │
+                    │ GND ←─────────── GND         │
+                    │ SDA ←─────────── GPIO21      │
+                    │ SCL ←─────────── GPIO22      │
+                    │                              │
+                    │  Display Pinout:             │
+                    │  ┌──────────────┐            │
+                    │  │ ╔════════════╗ │           │
+                    │  │ ║  OLED 1.3" ║ │           │
+                    │  │ ╚════════════╝ │           │
+                    │  └──────────────┘            │
+                    │                              │
+                    └──────────────────────────────┘
+
+
+                    ┌──────────────────────────────┐
+                    │      4 Push Buttons          │
+                    │                              │
+                    │  UP      (GPIO32)            │
+                    │  DOWN    (GPIO33)            │
+                    │  LEFT    (GPIO25)            │
+                    │  RIGHT   (GPIO26)            │
+                    │                              │
+                    │  Button Wiring:              │
+                    │  Button Pin 1 ─── GPIO       │
+                    │  Button Pin 2 ─── GND        │
+                    │                              │
+                    └──────────────────────────────┘
+
+
+                    ┌──────────────────────────────┐
+                    │      Piezo Buzzer            │
+                    │                              │
+                    │  (+) ─── GPIO13              │
+                    │  (-) ─── GND                 │
+                    │                              │
+                    │  (Optional: Add 100Ω        │
+                    │   resistor in series)        │
+                    │                              │
+                    └──────────────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════════════
+                          COMPLETE SETUP
+═══════════════════════════════════════════════════════════════════════════
+
+Power Connections:
+  3.3V  ──┬──→ OLED VCC
+          ├──→ Buttons (through internal pull-up)
+
+GND     ──┬──→ OLED GND
+          ├──→ Buttons
+          └──→ Buzzer (-)
+
+I2C Display:
+  GPIO21 ──→ OLED SDA
+  GPIO22 ──→ OLED SCL
+
+Button Controls:
+  GPIO32 ──→ UP button
+  GPIO33 ──→ DOWN button
+  GPIO25 ──→ LEFT button
+  GPIO26 ──→ RIGHT button
+
+Audio:
+  GPIO13 ──→ Buzzer (+)
+  GND    ──→ Buzzer (-)
+
+═══════════════════════════════════════════════════════════════════════════
+                      PIN REFERENCE TABLE
+═══════════════════════════════════════════════════════════════════════════
+
+Function          GPIO  Pin Type     Connection
+─────────────────────────────────────────────────
+Button UP         32    Digital In   Push Button
+Button DOWN       33    Digital In   Push Button
+Button LEFT       25    Digital In   Push Button
+Button RIGHT      26    Digital In   Push Button
+Buzzer            13    Digital Out  Piezo Speaker
+OLED SDA          21    I2C          128x64 Display
+OLED SCL          22    I2C          128x64 Display
+Ground            GND   Power        All Components
+3.3V Supply       3.3V  Power        Display & Pull-ups
+
+═══════════════════════════════════════════════════════════════════════════
+
+NOTES:
+• Use 3.3V logic (not 5V!)
+• ESP32 pins have internal pull-up resistors → no external needed
+• I2C uses open-drain, needs pull-up resistors (usually on OLED board)
+• Buzzer frequency range: 500Hz - 10kHz works best
+• Keep OLED display away from high current sources (buzzer)
+
+═══════════════════════════════════════════════════════════════════════════
