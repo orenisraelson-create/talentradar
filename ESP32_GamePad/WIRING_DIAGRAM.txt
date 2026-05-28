@@ -12,15 +12,13 @@
                     GPIO21 (SDA)────────────┐
                     GPIO22 (SCL)────────┐   │
                                         │   │
-                    GPIO32 (UP)─────┐   │   │
-                    GPIO33 (DOWN)───┤   │   │
-                    GPIO25 (LEFT)───┼───┤   │
-                    GPIO26 (RIGHT)──┤   │   │
-                                    │   │   │
-                    GPIO13 ─────┐   │   │   │
-                    GND ────────┤   │   │   │
-                                │   │   │   │
-                         └──────────────┘
+                    GPIO35 (JOY_X)──────┤   │
+                    GPIO34 (JOY_Y)──────┤   │
+                    GPIO27 (JOY_SW)─┐   │   │
+                    3.3V ────────────┤   │   │
+                    GND  ────────────┼───┼───┼───┐
+                                    │   │   │   │
+                         └──────────────────────
 
 
                     ┌──────────────────────────────┐
@@ -42,31 +40,33 @@
                     └──────────────────────────────┘
 
 
-                    ┌──────────────────────────────┐
-                    │      4 Push Buttons          │
-                    │                              │
-                    │  UP      (GPIO32)            │
-                    │  DOWN    (GPIO33)            │
-                    │  LEFT    (GPIO25)            │
-                    │  RIGHT   (GPIO26)            │
-                    │                              │
-                    │  Button Wiring:              │
-                    │  Button Pin 1 ─── GPIO       │
-                    │  Button Pin 2 ─── GND        │
-                    │                              │
-                    └──────────────────────────────┘
-
-
-                    ┌──────────────────────────────┐
-                    │      Piezo Buzzer            │
-                    │                              │
-                    │  (+) ─── GPIO13              │
-                    │  (-) ─── GND                 │
-                    │                              │
-                    │  (Optional: Add 100Ω        │
-                    │   resistor in series)        │
-                    │                              │
-                    └──────────────────────────────┘
+          ┌──────────────────────────────────────────────┐
+          │        Joystick Module (Analog)               │
+          │                                              │
+          │  ┌────────────────────────────────┐          │
+          │  │  Pin Layout (Top View)         │          │
+          │  │  ┌─ GND                        │          │
+          │  │  ├─ +5V (or 3.3V)              │          │
+          │  │  ├─ VRx (X-axis) ← GPIO35     │          │
+          │  │  ├─ VRy (Y-axis) ← GPIO34     │          │
+          │  │  └─ SW (Button)   ← GPIO27    │          │
+          │  │                                 │          │
+          │  │  ╔════════════════╗            │          │
+          │  │  ║   Joystick    ║            │          │
+          │  │  ║   Module      ║            │          │
+          │  │  ║    (Top)      ║            │          │
+          │  │  ╚════════════════╝            │          │
+          │  │                                 │          │
+          │  └────────────────────────────────┘          │
+          │                                              │
+          │  Wiring:                                     │
+          │  GND  ←──────── ESP32 GND                   │
+          │  +5V  ←──────── ESP32 +5V (or 3.3V)         │
+          │  VRx  ←──────── ESP32 GPIO35                │
+          │  VRy  ←──────── ESP32 GPIO34                │
+          │  SW   ←──────── ESP32 GPIO27                │
+          │                                              │
+          └──────────────────────────────────────────────┘
 
 
 ═══════════════════════════════════════════════════════════════════════════
@@ -75,49 +75,55 @@
 
 Power Connections:
   3.3V  ──┬──→ OLED VCC
-          ├──→ Buttons (through internal pull-up)
+          └──→ Joystick +5V (or 3.3V)
 
 GND     ──┬──→ OLED GND
-          ├──→ Buttons
-          └──→ Buzzer (-)
+          └──→ Joystick GND
 
 I2C Display:
   GPIO21 ──→ OLED SDA
   GPIO22 ──→ OLED SCL
 
-Button Controls:
-  GPIO32 ──→ UP button
-  GPIO33 ──→ DOWN button
-  GPIO25 ──→ LEFT button
-  GPIO26 ──→ RIGHT button
-
-Audio:
-  GPIO13 ──→ Buzzer (+)
-  GND    ──→ Buzzer (-)
+Joystick Controls:
+  GPIO35 ──→ Joystick VRx (X-axis)
+  GPIO34 ──→ Joystick VRy (Y-axis)
+  GPIO27 ──→ Joystick SW (Button/Press)
 
 ═══════════════════════════════════════════════════════════════════════════
                       PIN REFERENCE TABLE
 ═══════════════════════════════════════════════════════════════════════════
 
-Function          GPIO  Pin Type     Connection
-─────────────────────────────────────────────────
-Button UP         32    Digital In   Push Button
-Button DOWN       33    Digital In   Push Button
-Button LEFT       25    Digital In   Push Button
-Button RIGHT      26    Digital In   Push Button
-Buzzer            13    Digital Out  Piezo Speaker
-OLED SDA          21    I2C          128x64 Display
-OLED SCL          22    I2C          128x64 Display
-Ground            GND   Power        All Components
-3.3V Supply       3.3V  Power        Display & Pull-ups
+Function           GPIO  Pin Type     Connection
+──────────────────────────────────────────────────
+Joystick X         35    Analog In    VRx (X-axis)
+Joystick Y         34    Analog In    VRy (Y-axis)
+Joystick Button    27    Digital In   SW (Press)
+OLED SDA           21    I2C          128x64 Display
+OLED SCL           22    I2C          128x64 Display
+Ground             GND   Power        All Components
+3.3V Supply        3.3V  Power        Display & Joystick
++5V Supply         +5V   Power        Joystick (optional)
 
 ═══════════════════════════════════════════════════════════════════════════
 
 NOTES:
 • Use 3.3V logic (not 5V!)
-• ESP32 pins have internal pull-up resistors → no external needed
+• Joystick can work with 3.3V or 5V (check your module specs)
+• ESP32 pins have internal pull-up resistors for digital inputs
 • I2C uses open-drain, needs pull-up resistors (usually on OLED board)
-• Buzzer frequency range: 500Hz - 10kHz works best
-• Keep OLED display away from high current sources (buzzer)
+• Joystick auto-calibrates at startup (center resting position)
+• If joystick feels sluggish, adjust threshold in code (higher = less sensitive)
+
+═══════════════════════════════════════════════════════════════════════════
+
+COMMON JOYSTICK MODULES:
+- GY-521 (similar pinout)
+- KY-023 (classic analog joystick module)
+- PS2 Joystick Module
+
+All work similarly with:
+  - Two analog axes (X and Y)
+  - One push button (SW)
+  - GND and VCC for power
 
 ═══════════════════════════════════════════════════════════════════════════
